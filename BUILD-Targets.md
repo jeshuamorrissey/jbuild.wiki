@@ -1,3 +1,4 @@
+# C++ BUILD Targets
 The following attributes are available when defining a C++ target.
 - `type` (req): Either `c++/binary`, `c++/library` or `c++/test`.
   - `c++/binary` is an executable binary. It should (somewhere) contain a `main()` function (or equivalent). The output of a target called `main` will be `main` (Linux) or `main.exe` (Windows).
