@@ -1,5 +1,8 @@
 The WORKSPACE file is a magic file which defines the root of the workspace. It can be named whatever you want (using the `--workspace_filename` flag). It can either be empty, or contain some build configuration information.
 
+# Base WORKSPACE files
+By default, any files with a name like `*.workspace` placed within the directory `${HOME}/.jbuild` will be loaded and merged with your WORKSPACE file. Your WORKSPACE file will take precedence in the case of a conflict. You could, for example, take all of the WORKSPACE files from [here](https://github.com/jeshuam/jbuild/tree/master/cfg) and put them in `${HOME}/.jbuild` to get access to a number of common libraries.
+
 # Build Configurations
 Build Configurations can be used to control a common set of flags which are passed these flags will be used when building every target. The most common use for these is defining debugging flags (i.e. `-g`) or optimizations (i.e. `-O3`). The WORKSPACE file looks like a BUILD file, but instead of targets you are defining configurations. The special target "all" can be used to apply to all configurations. For example:
 
@@ -24,19 +27,19 @@ In the WORKSPACE file, you can specify any number of external repositories to dr
 
 ```
 external: {
-  googletest: {
-    type: git
+  "//third_party/googletest": {
     url: "https://github.com/google/googletest"
     branch: "release-1.8.0"
-    build: "build_files/BUILD.googletest"
-    dir: "//third_party/googletest"
+    build: {
+      ...
+    }
   }
 }
 ```
 
-This will create a new target `//third_party/googletest` which is a checkout of the git repository at `https://github.com/google/googletest` with branch `release-1.8.0`. The BUILD file used for this dependency is located at `build_files/BUILD.googletest` (relative to workspace root). Currently all options must be set.
+This will create a new target `//third_party/googletest` which is a checkout of the git repository at `https://github.com/google/googletest` with branch `release-1.8.0` (default: `master`). The BUILD file can either be specified directly, or you can enter a string (which is the path relative to the root of the workspace that contains the BUILD file), or you can enter nothing if the external repo has a compatible BUILD file already.
 
-This dependency can be used like any other. Let's say `BUILD.googletest` looked like this:
+This dependency can be used like any other. Let's say the BUILD config looked like this:
 
 ```
 googletest: {
@@ -57,9 +60,9 @@ main: {
 
 ```
 main: {
-	type: c++/test
-	srcs: ["main.cc"]
-	deps: ["//third_party/googletest:main"]
+  type: c++/test
+  srcs: ["main.cc"]
+  deps: ["//third_party/googletest:main"]
 }
 ```
 
@@ -75,3 +78,6 @@ Before building, jbuild will clone the repository to your home directory and all
 -update_externals
     	If set to true, external repositories will be updated.
 ```
+
+There are a number of pre-generated BUILD files which are available [here](https://github.com/jeshuam/jbuild/tree/master/cfg).
+
